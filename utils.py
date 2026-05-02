@@ -21,3 +21,38 @@ class BinaryHeap:
             self.__dados[i], self.__dados[pai] = self.__dados[pai], self.__dados[i]
             i = pai
         return trocas
+
+    def extract_max(self) -> tuple:
+        if not self.__dados:
+            return None, []
+        if len(self.__dados) == 1:
+            return self.__dados.pop(), []
+        maximo = self.__dados[0]
+        self.__dados[0] = self.__dados.pop()
+        i = 0
+        trocas = []
+        while True:
+            esq = self.__filho_esq(i)
+            dir = self.__filho_dir(i)
+            maior = i
+            if esq < len(self.__dados) and self.__dados[esq] > self.__dados[maior]:
+                maior = esq
+            if dir < len(self.__dados) and self.__dados[dir] > self.__dados[maior]:
+                maior = dir
+            if maior == i:
+                break
+            trocas.append((i, maior))
+            self.__dados[i], self.__dados[maior] = self.__dados[maior], self.__dados[i]
+            i = maior
+        return maximo, trocas
+
+    def contains(self, valor) -> tuple:
+        visitados = []
+        for i, v in enumerate(self.__dados):
+            visitados.append(i)
+            if v == valor:
+                return True, visitados
+        return False, visitados
+
+    def snapshot(self) -> list:
+        return self.__dados
