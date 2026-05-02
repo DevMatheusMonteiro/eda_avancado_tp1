@@ -54,5 +54,43 @@ class BinaryHeap:
                 return True, visitados
         return False, visitados
 
+    def delete(self, valor) -> tuple:
+        indice = -1
+        for i, v in enumerate(self.__dados):
+            if v == valor:
+                indice = i
+                break
+        if indice == -1:
+            return False, []
+        if indice == len(self.__dados) - 1:
+            self.__dados.pop()
+            return True, []
+        valor_antigo = self.__dados[indice]
+        self.__dados[indice] = self.__dados.pop()
+        novo_valor = self.__dados[indice]
+        trocas = []
+        i = indice
+        if novo_valor > valor_antigo:
+            while i > 0 and self.__dados[i] > self.__dados[self.__pai(i)]:
+                pai = self.__pai(i)
+                trocas.append((i, pai))
+                self.__dados[i], self.__dados[pai] = self.__dados[pai], self.__dados[i]
+                i = pai
+        else:
+            while True:
+                esq = self.__filho_esq(i)
+                dir = self.__filho_dir(i)
+                maior = i
+                if esq < len(self.__dados) and self.__dados[esq] > self.__dados[maior]:
+                    maior = esq
+                if dir < len(self.__dados) and self.__dados[dir] > self.__dados[maior]:
+                    maior = dir
+                if maior == i:
+                    break
+                trocas.append((i, maior))
+                self.__dados[i], self.__dados[maior] = self.__dados[maior], self.__dados[i]
+                i = maior
+        return True, trocas
+
     def snapshot(self) -> list:
         return self.__dados
