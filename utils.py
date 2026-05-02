@@ -94,3 +94,14 @@ class BinaryHeap:
 
     def snapshot(self) -> list:
         return self.__dados
+
+def is_valid_heap(array: list) -> tuple:
+    n = len(array)
+    for i in range(n):
+        esq = 2 * i + 1
+        dir = 2 * i + 2
+        if esq < n and array[esq] > array[i]:
+            return False, (i, esq)
+        if dir < n and array[dir] > array[i]:
+            return False, (i, dir)
+    return True, None
