@@ -1,6 +1,6 @@
 class BinaryHeap:
-    def __init__(self):
-        self.__dados = []
+    def __init__(self, dados: list = None):
+        self.__dados = list(dados) if dados else []
 
     def __pai(self, i: int) -> int:
         return (i - 1) // 2
@@ -92,8 +92,36 @@ class BinaryHeap:
                 i = maior
         return True, trocas
 
+    @classmethod
+    def build_heap(cls, array: list) -> tuple:
+        heap = cls(array)
+        n = len(heap.__dados)
+        log = []
+        for i in range((n - 2) // 2, -1, -1):
+            trocas = []
+            j = i
+            while True:
+                esq = 2 * j + 1
+                dir = 2 * j + 2
+                maior = j
+                if esq < n and heap.__dados[esq] > heap.__dados[maior]:
+                    maior = esq
+                if dir < n and heap.__dados[dir] > heap.__dados[maior]:
+                    maior = dir
+                if maior == j:
+                    break
+                trocas.append((j, maior))
+                heap.__dados[j], heap.__dados[maior] = heap.__dados[maior], heap.__dados[j]
+                j = maior
+            log.append((i, trocas, list(heap.__dados)))
+        return heap, log
+
+    @property
+    def dados(self) -> list:
+        return self.__dados.copy()
+
     def snapshot(self) -> list:
-        return self.__dados
+        return self.__dados.copy()
 
 def is_valid_heap(array: list) -> tuple:
     n = len(array)
