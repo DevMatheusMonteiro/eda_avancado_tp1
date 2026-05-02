@@ -1,6 +1,14 @@
 class BinaryHeap:
     def __init__(self, dados: list = None):
         self.__dados = list(dados) if dados else []
+        self.__passos = 0
+
+    def reset_passos(self):
+        self.__passos = 0
+
+    @property
+    def passos(self) -> int:
+        return self.__passos
 
     def __pai(self, i: int) -> int:
         return (i - 1) // 2
@@ -15,11 +23,16 @@ class BinaryHeap:
         self.__dados.append(valor)
         i = len(self.__dados) - 1
         trocas = []
-        while i > 0 and self.__dados[i] > self.__dados[self.__pai(i)]:
+        while i > 0:
             pai = self.__pai(i)
-            trocas.append((i, pai))
-            self.__dados[i], self.__dados[pai] = self.__dados[pai], self.__dados[i]
-            i = pai
+            self.__passos += 1  # comparação entre elementos
+            if self.__dados[i] > self.__dados[pai]:
+                trocas.append((i, pai))
+                self.__dados[i], self.__dados[pai] = self.__dados[pai], self.__dados[i]
+                self.__passos += 1  # troca
+                i = pai
+            else:
+                break
         return trocas
 
     def extract_max(self) -> tuple:
@@ -35,14 +48,19 @@ class BinaryHeap:
             esq = self.__filho_esq(i)
             dir = self.__filho_dir(i)
             maior = i
-            if esq < len(self.__dados) and self.__dados[esq] > self.__dados[maior]:
-                maior = esq
-            if dir < len(self.__dados) and self.__dados[dir] > self.__dados[maior]:
-                maior = dir
+            if esq < len(self.__dados):
+                self.__passos += 1  # comparação entre elementos
+                if self.__dados[esq] > self.__dados[maior]:
+                    maior = esq
+            if dir < len(self.__dados):
+                self.__passos += 1  # comparação entre elementos
+                if self.__dados[dir] > self.__dados[maior]:
+                    maior = dir
             if maior == i:
                 break
             trocas.append((i, maior))
             self.__dados[i], self.__dados[maior] = self.__dados[maior], self.__dados[i]
+            self.__passos += 1  # troca
             i = maior
         return maximo, trocas
 
@@ -50,6 +68,7 @@ class BinaryHeap:
         visitados = []
         for i, v in enumerate(self.__dados):
             visitados.append(i)
+            self.__passos += 1  # comparação entre elementos
             if v == valor:
                 return True, visitados
         return False, visitados
@@ -57,6 +76,7 @@ class BinaryHeap:
     def delete(self, valor) -> tuple:
         indice = -1
         for i, v in enumerate(self.__dados):
+            self.__passos += 1  # comparação entre elementos
             if v == valor:
                 indice = i
                 break
@@ -70,25 +90,36 @@ class BinaryHeap:
         novo_valor = self.__dados[indice]
         trocas = []
         i = indice
+        self.__passos += 1  # comparação entre novo e antigo valor
         if novo_valor > valor_antigo:
-            while i > 0 and self.__dados[i] > self.__dados[self.__pai(i)]:
+            while i > 0:
                 pai = self.__pai(i)
-                trocas.append((i, pai))
-                self.__dados[i], self.__dados[pai] = self.__dados[pai], self.__dados[i]
-                i = pai
+                self.__passos += 1  # comparação entre elementos
+                if self.__dados[i] > self.__dados[pai]:
+                    trocas.append((i, pai))
+                    self.__dados[i], self.__dados[pai] = self.__dados[pai], self.__dados[i]
+                    self.__passos += 1  # troca
+                    i = pai
+                else:
+                    break
         else:
             while True:
                 esq = self.__filho_esq(i)
                 dir = self.__filho_dir(i)
                 maior = i
-                if esq < len(self.__dados) and self.__dados[esq] > self.__dados[maior]:
-                    maior = esq
-                if dir < len(self.__dados) and self.__dados[dir] > self.__dados[maior]:
-                    maior = dir
+                if esq < len(self.__dados):
+                    self.__passos += 1  # comparação entre elementos
+                    if self.__dados[esq] > self.__dados[maior]:
+                        maior = esq
+                if dir < len(self.__dados):
+                    self.__passos += 1  # comparação entre elementos
+                    if self.__dados[dir] > self.__dados[maior]:
+                        maior = dir
                 if maior == i:
                     break
                 trocas.append((i, maior))
                 self.__dados[i], self.__dados[maior] = self.__dados[maior], self.__dados[i]
+                self.__passos += 1  # troca
                 i = maior
         return True, trocas
 
@@ -104,14 +135,19 @@ class BinaryHeap:
                 esq = 2 * j + 1
                 dir = 2 * j + 2
                 maior = j
-                if esq < n and heap.__dados[esq] > heap.__dados[maior]:
-                    maior = esq
-                if dir < n and heap.__dados[dir] > heap.__dados[maior]:
-                    maior = dir
+                if esq < n:
+                    heap.__passos += 1  # comparação entre elementos
+                    if heap.__dados[esq] > heap.__dados[maior]:
+                        maior = esq
+                if dir < n:
+                    heap.__passos += 1  # comparação entre elementos
+                    if heap.__dados[dir] > heap.__dados[maior]:
+                        maior = dir
                 if maior == j:
                     break
                 trocas.append((j, maior))
                 heap.__dados[j], heap.__dados[maior] = heap.__dados[maior], heap.__dados[j]
+                heap.__passos += 1  # troca
                 j = maior
             log.append((i, trocas, list(heap.__dados)))
         return heap, log
